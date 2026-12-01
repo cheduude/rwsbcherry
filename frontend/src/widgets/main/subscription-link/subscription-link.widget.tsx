@@ -3,8 +3,8 @@ import {
     IconBrandTelegram,
     IconBrandVk,
     IconCopy,
-    IconLink,
-    IconMessageChatbot
+    IconMessageChatbot,
+    IconQrcode
 } from '@tabler/icons-react'
 import { ActionIcon, Button, Group, Image, Stack, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
@@ -38,21 +38,19 @@ export const SubscriptionLinkWidget = ({ supportUrl, hideGetLink }: IProps) => {
         notifications.show({
             title: t(baseTranslations.linkCopied),
             message: t(baseTranslations.linkCopiedToClipboard),
-            color: 'cyan'
+            color: 'violet'
         })
         clipboard.copy(subscriptionUrl)
     }
 
-    const renderSupportLink = (supportUrl: string) => {
+    const renderSupportLink = (url: string) => {
         const iconConfig = {
             't.me': { icon: IconBrandTelegram, color: '#0088cc' },
             'discord.com': { icon: IconBrandDiscord, color: '#5865F2' },
             'vk.com': { icon: IconBrandVk, color: '#0077FF' }
         }
 
-        const matchedPlatform = Object.entries(iconConfig).find(([domain]) =>
-            supportUrl.includes(domain)
-        )
+        const matchedPlatform = Object.entries(iconConfig).find(([domain]) => url.includes(domain))
 
         const { icon: Icon, color } = matchedPlatform
             ? matchedPlatform[1]
@@ -61,17 +59,14 @@ export const SubscriptionLinkWidget = ({ supportUrl, hideGetLink }: IProps) => {
         return (
             <ActionIcon
                 c={color}
+                className={classes.actionIcon}
                 component="a"
-                href={supportUrl}
+                href={url}
                 radius="md"
                 rel="noopener noreferrer"
-                size="xl"
-                style={{
-                    background: 'rgba(255, 255, 255, 0.02)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)'
-                }}
+                size="lg"
                 target="_blank"
-                variant="default"
+                variant="transparent"
             >
                 <Icon />
             </ActionIcon>
@@ -82,8 +77,8 @@ export const SubscriptionLinkWidget = ({ supportUrl, hideGetLink }: IProps) => {
         vibrate('tap')
 
         const subscriptionQrCode = renderSVG(subscriptionUrl, {
-            whiteColor: '#161B22',
-            blackColor: '#22d3ee'
+            whiteColor: 'transparent',
+            blackColor: '#c084fc'
         })
 
         modals.open({
@@ -111,7 +106,7 @@ export const SubscriptionLinkWidget = ({ supportUrl, hideGetLink }: IProps) => {
                         fullWidth
                         leftSection={<IconCopy />}
                         onClick={handleCopy}
-                        radius="md"
+                        radius="xl"
                         variant="light"
                     >
                         {t(baseTranslations.copyLink)}
@@ -122,16 +117,17 @@ export const SubscriptionLinkWidget = ({ supportUrl, hideGetLink }: IProps) => {
     }
 
     return (
-        <Group gap="xs" ml="auto" wrap="nowrap">
+        <Group gap={4} wrap="nowrap">
             {!hideGetLink && (
                 <ActionIcon
+                    aria-label={t(baseTranslations.getLink)}
                     className={classes.actionIcon}
                     onClick={handleGetLink}
                     radius="md"
-                    size="xl"
-                    variant="default"
+                    size="lg"
+                    variant="transparent"
                 >
-                    <IconLink />
+                    <IconQrcode size={20} />
                 </ActionIcon>
             )}
 

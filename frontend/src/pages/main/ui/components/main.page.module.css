@@ -1,0 +1,236 @@
+.pageFrame {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    animation: page-enter 420ms ease both;
+}
+
+@media (min-width: 961px) {
+    .pageFrame {
+        flex: 1;
+        height: 100%;
+        min-height: 0;
+    }
+
+    .shell {
+        min-height: 0;
+        padding-bottom: 12px;
+    }
+
+    .intro {
+        margin-bottom: 10px;
+    }
+
+    .introTitle {
+        font-size: clamp(26px, 2.6vw, 34px);
+    }
+
+    .introSubtitle {
+        margin-top: 4px;
+        font-size: 14px;
+    }
+}
+
+.topbar {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: min(1480px, calc(100% - 32px));
+    margin: 10px auto 0;
+    flex-shrink: 0;
+}
+
+.brandBlock {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 0;
+    user-select: none;
+}
+
+.statusLine {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.3;
+}
+
+.statusText {
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.statusTextCompact {
+    display: none;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.statusDot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #f87171;
+}
+
+.statusDot[data-status='ACTIVE'] {
+    background: #4ade80;
+}
+
+.statusDot[data-status='LIMITED'] {
+    background: #fbbf24;
+}
+
+.topActions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.shell {
+    display: flex;
+    flex-direction: column;
+    width: min(1480px, calc(100% - 32px));
+    min-width: 0;
+    margin: 0 auto;
+    padding: 18px 0 16px;
+    flex: 1;
+}
+
+.intro {
+    margin-bottom: 14px;
+    flex-shrink: 0;
+    animation: fade-up 480ms ease both;
+}
+
+.introTitle {
+    margin: 0;
+    font-family: Unbounded, Vazirmatn, sans-serif;
+    font-size: clamp(28px, 3.2vw, 40px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+.introSubtitle {
+    max-width: 640px;
+    margin: 6px 0 0;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 15px;
+}
+
+.guide {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    animation: fade-up 560ms ease both;
+}
+
+.keys {
+    display: none;
+    position: relative;
+    z-index: 1;
+}
+
+:global(body.guide-lock) .keys {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+@keyframes page-enter {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        /* `none` — identity translateY(0) would keep a containing block and break position:fixed overlays */
+        transform: none;
+    }
+}
+
+@media (max-width: 960px) {
+    .pageFrame {
+        overflow-x: hidden;
+    }
+
+    /* Avoid leftover/animated transforms that trap position:fixed guide overlays. */
+    .guide,
+    .intro {
+        animation: none;
+    }
+
+    .topbar {
+        width: min(1480px, calc(100% - 20px));
+        margin-top: calc(8px + env(safe-area-inset-top));
+        gap: 8px;
+    }
+
+    .brandBlock {
+        gap: 8px;
+    }
+
+    .statusText {
+        display: none;
+    }
+
+    .statusTextCompact {
+        display: inline;
+        font-size: 12px;
+    }
+
+    .shell {
+        width: min(1480px, calc(100% - 20px));
+        padding: 16px 0 calc(20px + env(safe-area-inset-bottom));
+    }
+
+    .introTitle {
+        font-size: 28px;
+    }
+
+    .keys {
+        display: block;
+        margin-top: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pageFrame,
+    .intro,
+    .guide {
+        animation: none;
+    }
+}

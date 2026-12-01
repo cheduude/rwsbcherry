@@ -17,6 +17,33 @@ import { LoadingScreen } from '@shared/ui'
 
 import classes from './root.module.css'
 
+const PETALS = Array.from({ length: 14 }, (_, index) => ({
+    id: index,
+    left: `${(index * 7.3) % 100}%`,
+    duration: `${11 + (index % 6)}s`,
+    delay: `${-(index * 0.85)}s`,
+    size: 9 + (index % 4) * 2
+}))
+
+function SakuraPetals() {
+    return (
+        <div aria-hidden className="sakura-petals">
+            {PETALS.map((petal) => (
+                <span
+                    key={petal.id}
+                    style={{
+                        left: petal.left,
+                        width: `${petal.size}px`,
+                        height: `${Math.round(petal.size * 0.72)}px`,
+                        animationDuration: petal.duration,
+                        animationDelay: petal.delay
+                    }}
+                />
+            ))}
+        </div>
+    )
+}
+
 export function RootLayout() {
     const subscriptionActions = useSubscriptionInfoStoreActions()
     const configActions = useAppConfigStoreActions()
@@ -77,6 +104,7 @@ export function RootLayout() {
         return (
             <div className={classes.root}>
                 <div className="animated-background"></div>
+                <SakuraPetals />
                 <div className={classes.content}>
                     <main className={classes.main}>
                         <LoadingScreen height="100vh" />
@@ -89,6 +117,7 @@ export function RootLayout() {
     return (
         <div className={classes.root}>
             <div className="animated-background"></div>
+            <SakuraPetals />
             <div className={classes.content}>
                 <main className={classes.main}>
                     <Outlet />

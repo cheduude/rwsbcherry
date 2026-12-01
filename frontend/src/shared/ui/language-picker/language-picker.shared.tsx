@@ -5,6 +5,8 @@ import { useEffect } from 'react'
 
 import { vibrate } from '@shared/utils/vibrate'
 
+import classes from './language-picker.module.css'
+
 interface IProps {
     currentLang: TSubscriptionPageLanguageCode
     locales: TSubscriptionPageLanguageCode[]
@@ -23,11 +25,9 @@ export function LanguagePicker(props: IProps) {
         if (currentLang !== 'fa' && dir === 'rtl') {
             toggleDirection()
         }
-    }, [currentLang])
+    }, [currentLang, dir, toggleDirection])
 
-    const changeLanguage = (value: TSubscriptionPageLanguageCode) => {
-        onLanguageChange(value)
-    }
+    if (locales.length === 1) return null
 
     const items = locales.map((item) => {
         const localeInfo = getLanguageInfo(item)
@@ -38,7 +38,7 @@ export function LanguagePicker(props: IProps) {
                 leftSection={<Text>{localeInfo.emoji}</Text>}
                 onClick={() => {
                     vibrate('doubleTap')
-                    changeLanguage(item)
+                    onLanguageChange(item)
                 }}
             >
                 {localeInfo.nativeName}
@@ -46,25 +46,23 @@ export function LanguagePicker(props: IProps) {
         )
     })
 
-    if (locales.length === 1) return null
-
     return (
-        <Menu position="bottom" width={150} withArrow={false} withinPortal>
+        <Menu position="bottom-end" width={160} withArrow={false} withinPortal>
             <Menu.Target>
                 <ActionIcon
+                    aria-label="Language"
+                    className={classes.trigger}
                     color="gray"
                     radius="md"
-                    size="xl"
-                    style={{
-                        background: 'rgba(255, 255, 255, 0.02)',
-                        border: '1px solid rgba(255, 255, 255, 0.1)'
-                    }}
-                    variant="default"
+                    size="lg"
+                    variant="transparent"
                 >
-                    <IconLanguage size={22} />
+                    <IconLanguage size={20} />
                 </ActionIcon>
             </Menu.Target>
-            <Menu.Dropdown mah={250} style={{ overflowY: 'auto' }}>{items}</Menu.Dropdown>
+            <Menu.Dropdown className={classes.dropdown} mah={250}>
+                {items}
+            </Menu.Dropdown>
         </Menu>
     )
 }

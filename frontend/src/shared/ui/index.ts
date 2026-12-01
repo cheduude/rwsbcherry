@@ -1,3 +1,4 @@
+export * from './cherry-logo'
 export * from './loading-screen'
 export * from './page'
 export * from './remnawave-logo'

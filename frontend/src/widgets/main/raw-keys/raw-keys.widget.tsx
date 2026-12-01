@@ -61,7 +61,7 @@ export const RawKeysWidget = ({ isMobile }: IProps) => {
 
     const handleShowQr = (link: ParsedLink) => {
         const qrCode = renderSVG(link.fullLink, {
-            whiteColor: '#161B22',
+            whiteColor: 'transparent',
             blackColor: '#22d3ee'
         })
 

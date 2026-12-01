@@ -1,110 +1,868 @@
-.appsGrid {
+.workspace {
+    /* Rose Sheen: #FFC2D6 / rgb(255, 194, 214) */
+    --glass-blur: blur(20px) saturate(1.35);
+    --glass-border: 1px solid rgba(255, 194, 214, 0.36);
+    --glass-border-strong: 1px solid rgba(255, 194, 214, 0.5);
+    --glass-fill-secondary: linear-gradient(
+        165deg,
+        rgba(255, 194, 214, 0.22) 0%,
+        rgba(255, 194, 214, 0.08) 48%,
+        rgba(255, 194, 214, 0.03) 100%
+    );
+    --glass-fill-secondary-hover: linear-gradient(
+        165deg,
+        rgba(255, 194, 214, 0.28) 0%,
+        rgba(255, 194, 214, 0.12) 50%,
+        rgba(255, 194, 214, 0.05) 100%
+    );
+    --glass-fill-selected: linear-gradient(
+        165deg,
+        rgba(255, 194, 214, 0.32) 0%,
+        rgba(255, 194, 214, 0.14) 52%,
+        rgba(255, 194, 214, 0.06) 100%
+    );
+    --glass-fill-primary: linear-gradient(
+        165deg,
+        rgba(255, 194, 214, 0.34) 0%,
+        rgba(255, 194, 214, 0.16) 45%,
+        rgba(255, 194, 214, 0.07) 100%
+    );
+    --glass-fill-primary-hover: linear-gradient(
+        165deg,
+        rgba(255, 194, 214, 0.4) 0%,
+        rgba(255, 194, 214, 0.2) 48%,
+        rgba(255, 194, 214, 0.09) 100%
+    );
+    --glass-fill-surface: linear-gradient(
+        155deg,
+        rgba(255, 194, 214, 0.2) 0%,
+        rgba(255, 194, 214, 0.06) 40%,
+        rgba(18, 14, 40, 0.34) 100%
+    );
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -1px 0 rgba(255, 194, 214, 0.24);
+    --glass-highlight-soft: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+    --glass-depth: 0 10px 28px rgba(8, 12, 40, 0.2);
+    /* Hover without filter/transform — those blur glyphs mid-transition */
+    --glass-ease: 220ms cubic-bezier(0.25, 0.1, 0.25, 1);
+    --glass-hover-transition:
+        background-color var(--glass-ease),
+        background var(--glass-ease),
+        border-color var(--glass-ease),
+        box-shadow var(--glass-ease),
+        color var(--glass-ease);
+
+    display: grid;
+    /* Apps keep the wider column; instruction is full-height sidebar, not a squeezed half. */
+    grid-template-columns: minmax(0, 1.55fr) minmax(400px, 460px);
+    gap: 16px;
+    align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.guideColumn {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.sectionLabel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.osSection,
+.appsSection {
+    min-width: 0;
+}
+
+.osSection {
+    flex-shrink: 0;
+    padding: 12px;
+    border: var(--glass-border);
+    border-radius: 20px;
+    background: transparent;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-highlight-soft);
+    transition: background 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.osRow {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: var(--mantine-spacing-md);
+    max-width: 100%;
+    overflow: visible;
 }
 
-.appButton {
+.osButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    height: 44px;
+    padding: 0 16px 0 12px;
+    border: var(--glass-border);
+    border-radius: 14px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.92);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-highlight-soft);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+    transform: translateZ(0);
+    transition: var(--glass-hover-transition);
+}
+
+.osButton:hover {
+    background: var(--glass-fill-secondary-hover);
+    border-color: rgba(255, 194, 214, 0.4);
+    box-shadow: var(--glass-highlight), var(--glass-depth);
+}
+
+.osButton[aria-selected='true'] {
+    border-color: rgba(255, 194, 214, 0.48);
+    background: var(--glass-fill-selected);
+    color: white;
+    box-shadow: var(--glass-highlight);
+}
+
+.osIcon {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+}
+
+.osIcon svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+    /* Keep brand fills from local SVG assets */
+    flex-shrink: 0;
+}
+
+.appsSection {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+}
+
+.appsGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    min-height: 0;
+    overflow: auto;
+    padding: 2px 2px 4px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.appsGrid::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+}
+
+.appCard {
     position: relative;
     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 0;
+    padding: 14px;
+    border: var(--glass-border);
+    border-radius: 20px;
+    background: transparent;
+    color: white;
+    text-align: left;
+    font: inherit;
+    cursor: default;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-highlight-soft);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+    transform: translateZ(0);
+    transition: var(--glass-hover-transition);
+}
+
+.appCard[data-active='true'] {
+    border-color: rgba(255, 194, 214, 0.48);
+    background: var(--glass-fill-selected);
+    box-shadow: var(--glass-highlight);
+}
+
+.appIdentity {
+    display: flex;
     align-items: center;
-    flex: 1 1 auto;
-    padding: 0 48px 0 16px;
-    height: 48px;
+    gap: 12px;
+    width: 100%;
     min-width: 0;
-    overflow: hidden;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-left: 3px solid rgba(255, 255, 255, 0.08);
-    border-radius: var(--mantine-radius-md);
-    cursor: pointer;
-    transition: all 0.2s ease;
 }
 
-.appButton:hover {
-    background: rgba(255, 255, 255, 0.05);
-    border-left-color: rgba(255, 255, 255, 0.25);
+.appIcon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    overflow: visible;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.92);
 }
 
-.appButton:hover .bgIcon {
-    opacity: 0.3;
-}
-
-.appButtonActive,
-.appButtonActive:hover {
-    background: linear-gradient(90deg, rgba(34, 211, 238, 0.12) 0%, rgba(34, 211, 238, 0.04) 100%);
-    border-color: rgba(34, 211, 238, 0.2);
-    border-left-color: var(--mantine-color-cyan-5);
-    box-shadow:
-        inset 4px 0 12px -4px rgba(34, 211, 238, 0.3),
-        0 0 12px rgba(34, 211, 238, 0.1);
-}
-
-.appButtonActive .appName {
-    color: var(--mantine-color-cyan-3);
-}
-
-.appButtonActive .bgIcon,
-.appButtonActive:hover .bgIcon {
-    opacity: 0.25;
-}
-
-.bgIcon {
-    position: absolute;
-    right: -12px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 56px;
-    height: 56px;
-    opacity: 0.25;
-    pointer-events: none;
-    transition: all 0.3s ease;
-    mask-image: linear-gradient(to right, transparent 0%, black 40%, black 100%);
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 40%, black 100%);
-}
-
-.bgIcon svg,
-.bgIcon svg path {
-    width: 100%;
-    height: 100%;
-}
-
-.bgIconActive {
-    opacity: 0.25;
-}
-
-.bgIconActive svg,
-.bgIconActive svg path {
-    width: 100%;
-    height: 100%;
+.appIcon svg {
+    width: 36px;
+    height: 36px;
+    display: block;
+    flex-shrink: 0;
 }
 
 .appName {
+    min-width: 0;
+    flex: 1;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    word-break: break-word;
+}
+
+.featured {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(250, 204, 21, 0.16);
+    color: #fde68a;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    height: auto;
+    padding: 10px 14px;
+    margin-top: auto;
+    border: var(--glass-border-strong);
+    border-radius: 999px;
+    background: transparent;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-highlight);
+    color: rgba(240, 247, 255, 0.98);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+    transform: translateZ(0);
+    transition: var(--glass-hover-transition);
+}
+
+.cta:hover {
+    background: var(--glass-fill-primary-hover);
+    border-color: rgba(255, 194, 214, 0.5);
+    box-shadow: var(--glass-highlight), var(--glass-depth);
+}
+
+.cta:active {
+    box-shadow: var(--glass-highlight-soft);
+}
+
+.cta[aria-pressed='true'] {
+    border-color: rgba(255, 194, 214, 0.55);
+    box-shadow: var(--glass-highlight);
+}
+
+.panelBackdrop {
+    display: none;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    max-height: 100%;
+    padding: 14px 16px 12px;
+    border: var(--glass-border-strong);
+    border-radius: 24px;
+    background: transparent;
+    backdrop-filter: blur(28px) saturate(1.2);
+    -webkit-backdrop-filter: blur(28px) saturate(1.2);
+    box-shadow:
+        var(--glass-highlight),
+        0 18px 40px rgba(8, 4, 20, 0.22);
+    overflow: hidden;
+    animation: panel-in 320ms ease both;
+}
+
+.panelHeader {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+}
+
+.panelIcon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    overflow: visible;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+}
+
+.panelIcon svg {
+    width: 40px;
+    height: 40px;
+    display: block;
+}
+
+.panelHeading {
+    min-width: 0;
+    flex: 1;
+}
+
+.panelTitle {
+    margin: 0;
+    font-family: Unbounded, Vazirmatn, sans-serif;
+    font-size: 20px;
+    font-weight: 650;
+    line-height: 1.15;
+}
+
+.panelSubtitle {
+    margin: 4px 0 0;
+    color: rgba(255, 255, 255, 0.58);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.panelClose {
+    display: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: var(--glass-border);
+    border-radius: 11px;
+    background: transparent;
+    box-shadow: var(--glass-highlight-soft);
+    color: white;
+    cursor: pointer;
+    transform: translateZ(0);
+    transition: var(--glass-hover-transition);
+}
+
+.panelClose:hover {
+    background: var(--glass-fill-secondary-hover);
+    border-color: rgba(255, 194, 214, 0.4);
+    box-shadow: var(--glass-highlight);
+}
+
+.panelScroll {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: 8px;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding-right: 2px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    /* Create an independent scroll/gesture layer for mobile WebKit. */
     position: relative;
     z-index: 1;
-    color: rgba(255, 255, 255, 0.85);
-    font-size: var(--mantine-font-size-md);
-    font-weight: 600;
+    isolation: isolate;
+}
+
+.panelScroll::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+}
+
+.steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.step {
+    margin: 0;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    animation: fade-up 360ms ease both;
+}
+
+.step:first-child {
+    padding-top: 0;
+}
+
+.step:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.step:nth-child(1) { animation-delay: 40ms; }
+.step:nth-child(2) { animation-delay: 90ms; }
+.step:nth-child(3) { animation-delay: 140ms; }
+.step:nth-child(4) { animation-delay: 190ms; }
+.step:nth-child(5) { animation-delay: 240ms; }
+
+.stepHead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.stepIndex {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.1em;
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.stepTitle {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.stepBody {
+    padding-left: 0;
+}
+
+.stepText {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 12px;
+    line-height: 1.45;
+    white-space: pre-line;
+}
+
+.stepText:empty {
+    display: none;
+}
+
+.stepActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    touch-action: manipulation;
+}
+
+.stepBody > .stepActions:first-child {
+    margin-top: 0;
+}
+
+.step,
+.stepHead,
+.stepBody,
+.stepText {
+    touch-action: pan-y;
+}
+
+.stepButtonRow {
+    width: 100%;
+}
+
+.glassButton {
+    border: var(--glass-border) !important;
+    background: transparent !important;
+    backdrop-filter: var(--glass-blur) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    box-shadow: var(--glass-highlight-soft) !important;
+    color: rgba(236, 244, 255, 0.96) !important;
+    -webkit-font-smoothing: antialiased !important;
+    text-rendering: geometricPrecision;
+    transform: translateZ(0);
+    transition: var(--glass-hover-transition) !important;
+}
+
+.glassButton:hover {
+    background: var(--glass-fill-secondary-hover) !important;
+    border-color: rgba(255, 194, 214, 0.4) !important;
+    box-shadow: var(--glass-highlight), var(--glass-depth) !important;
+}
+
+.installButton {
+    justify-content: flex-start !important;
+    height: auto !important;
+    min-height: 44px;
+    padding-block: 8px !important;
+    padding-inline: 14px 16px !important;
+    gap: 12px;
+    border: var(--glass-border-strong) !important;
+    border-radius: 14px !important;
+    background: transparent !important;
+    backdrop-filter: var(--glass-blur) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    box-shadow: var(--glass-highlight) !important;
+    color: rgba(240, 247, 255, 0.98) !important;
+    font-weight: 650 !important;
+    letter-spacing: 0.01em;
+    touch-action: manipulation;
+    -webkit-font-smoothing: antialiased !important;
+    text-rendering: geometricPrecision;
+    transform: translateZ(0);
+    transition: var(--glass-hover-transition) !important;
+}
+
+.installButton:hover {
+    background: var(--glass-fill-primary-hover) !important;
+    border-color: rgba(255, 194, 214, 0.5) !important;
+    box-shadow: var(--glass-highlight), var(--glass-depth) !important;
+}
+
+.installButtonIcon {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+}
+
+.installButtonIcon svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+
+.panelNote {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-top: 4px;
+    padding: 8px 0 0;
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 12px;
+    line-height: 1.45;
+    flex-shrink: 0;
+}
+
+.panelNoteIcon {
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: #93c5fd;
+}
+
+.panelNoteText {
+    margin: 0;
+    min-width: 0;
+}
+
+.panelSupport {
+    color: #dbeafe;
+    font-size: inherit;
+    font-weight: 700;
+    line-height: inherit;
+    text-decoration: none;
     white-space: nowrap;
+    transition: color 280ms cubic-bezier(0.22, 1, 0.36, 1), filter 280ms ease;
 }
 
-.featuredBadge {
-    position: absolute;
-    top: 4px;
-    left: 4px;
-    width: 8px;
-    height: 8px;
+.panelSupport svg {
     display: inline-block;
-    opacity: 1;
-    z-index: 0;
-    border-radius: 50%;
-    background: #efbf04;
-
-    box-shadow: 0 0 6px rgba(239, 191, 4, 0.6);
+    width: 1em;
+    height: 1em;
+    margin-right: 0.3em;
+    vertical-align: -0.125em;
+    color: inherit;
 }
 
-.appButtonActive .featuredBadge {
-    opacity: 0.8;
-    box-shadow: 0 0 8px rgba(239, 191, 4, 0.4);
+.panelSupport:hover {
+    color: white;
+}
+
+@keyframes panel-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes backdrop-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 1280px) {
+    .workspace {
+        grid-template-columns: minmax(0, 1.4fr) minmax(360px, 420px);
+    }
+}
+
+@media (max-width: 1180px) {
+    .appsGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 960px) {
+    .workspace {
+        display: block;
+        height: auto;
+        overflow: visible;
+    }
+
+    .guideColumn {
+        overflow: visible;
+    }
+
+    .osRow {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        padding-bottom: 2px;
+    }
+
+    .osRow::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+        display: none;
+    }
+
+    .appsGrid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: visible;
+    }
+
+    .panelBackdrop {
+        display: block;
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 80;
+        border: none;
+        background: rgba(10, 6, 20, 0.58);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        animation: backdrop-in 220ms ease both;
+        touch-action: none;
+    }
+
+    .panel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 90;
+        align-self: stretch;
+        width: 100%;
+        height: 100dvh;
+        height: 100vh;
+        max-height: 100dvh;
+        max-height: 100vh;
+        border-radius: 0;
+        border: none;
+        background: rgba(12, 8, 24, 0.94);
+        backdrop-filter: blur(28px) saturate(1.1);
+        -webkit-backdrop-filter: blur(28px) saturate(1.1);
+        padding:
+            calc(16px + env(safe-area-inset-top))
+            16px
+            calc(16px + env(safe-area-inset-bottom));
+        /* Keep transform cleared after enter so fixed positioning stays viewport-bound. */
+        transform: none;
+        animation: panel-mobile-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        touch-action: manipulation;
+    }
+
+    .panelScroll {
+        flex: 1 1 0;
+        touch-action: pan-y;
+        /* Avoid nested controls stealing the whole gesture on iOS. */
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    .panelScroll .stepText,
+    .panelScroll .panelNote,
+    .panelScroll .panelTitle,
+    .panelScroll .stepTitle {
+        -webkit-user-select: text;
+        user-select: text;
+    }
+
+    .panelClose {
+        display: grid;
+    }
+
+    .stepButtonRow {
+        flex-direction: column;
+    }
+
+    .stepButtonRow > * {
+        width: 100%;
+    }
+}
+
+@media (max-width: 520px) {
+    .appsGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .appCard {
+        gap: 8px;
+    }
+}
+
+@keyframes panel-mobile-in {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Fallback when backdrop-filter is unavailable (older browsers) */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .osButton,
+    .appCard,
+    .cta,
+    .panelClose,
+    .glassButton,
+    .installButton {
+        background: transparent !important;
+    }
+
+    .osButton:hover,
+    .cta:hover,
+    .panelClose:hover,
+    .glassButton:hover,
+    .installButton:hover {
+        background: rgba(48, 60, 96, 0.9) !important;
+    }
+
+    .osButton[aria-selected='true'],
+    .appCard[data-active='true'],
+    .cta[aria-pressed='true'] {
+        background: rgba(56, 72, 112, 0.94) !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .osButton,
+    .appCard,
+    .cta,
+    .panel,
+    .panelClose,
+    .step,
+    .glassButton,
+    .installButton,
+    .panelSupport,
+    .panelBackdrop {
+        animation: none !important;
+        transition: none !important;
+    }
 }

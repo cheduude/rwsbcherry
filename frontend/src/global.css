@@ -1,30 +1,153 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
 html,
 body {
-    min-height: 100vh;
-    background-color: #161b23;
+    width: 100%;
+    max-width: 100%;
+    min-height: 100%;
+    margin: 0;
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+    background-color: #140c22;
     background-image:
-        linear-gradient(to right, rgba(128, 128, 128, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(128, 128, 128, 0.05) 1px, transparent 1px);
-    background-size: 60px 60px;
-    background-attachment: fixed;
-    position: relative;
+        radial-gradient(ellipse 48% 36% at 12% 18%, rgba(244, 114, 182, 0.22), transparent 58%),
+        radial-gradient(ellipse 42% 34% at 88% 8%, rgba(167, 139, 250, 0.28), transparent 52%),
+        radial-gradient(ellipse 36% 30% at 72% 86%, rgba(244, 114, 182, 0.14), transparent 55%),
+        linear-gradient(180deg, #2a1744 0%, #1a1030 42%, #120b20 100%);
+    background-attachment: scroll;
+    touch-action: pan-y;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+html {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
 }
 
 #root {
-    height: 100vh;
+    width: 100%;
+    max-width: 100%;
+    min-height: 100dvh;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+@media (min-width: 961px) {
+    html,
+    body,
+    #root {
+        height: 100%;
+        max-height: 100dvh;
+        max-height: 100vh;
+        overflow: hidden;
+    }
+}
+
+html.guide-lock,
+html.guide-lock body {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+}
+
+body.guide-lock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    width: 100%;
+    /* Keep default touch-action so the instruction panel can scroll under the finger. */
+    touch-action: manipulation;
 }
 
 .animated-background {
     position: fixed;
     top: 0;
-    left: 0;
     right: 0;
     bottom: 0;
+    left: 0;
     pointer-events: none;
     z-index: 0;
     background:
-        radial-gradient(ellipse 60% 40% at 25% 40%, rgba(151, 117, 250, 0.08), transparent 50%),
-        radial-gradient(ellipse 50% 50% at 85% 85%, rgba(34, 211, 238, 0.06), transparent 50%);
+        radial-gradient(ellipse 40% 28% at 20% 70%, rgba(244, 114, 182, 0.12), transparent 60%),
+        radial-gradient(ellipse 30% 24% at 80% 40%, rgba(129, 140, 248, 0.14), transparent 60%);
+}
+
+.sakura-petals {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    contain: layout paint;
+}
+
+.sakura-petals span {
+    position: absolute;
+    top: -14%;
+    display: block;
+    width: 12px;
+    height: 8px;
+    border-radius: 80% 0 80% 0;
+    background: rgba(255, 190, 214, 0.7);
+    opacity: 0.85;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    animation-name: petal-fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+}
+
+@keyframes petal-fall {
+    0% {
+        transform: translate3d(0, -8vh, 0) rotate(0deg);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.9;
+    }
+    100% {
+        transform: translate3d(42px, 112vh, 0) rotate(320deg);
+        opacity: 0.2;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sakura-petals span {
+        animation: none !important;
+        top: auto;
+        opacity: 0.55;
+        transform: none;
+    }
+
+    .sakura-petals span:nth-child(1) { top: 12%; left: 8%; }
+    .sakura-petals span:nth-child(2) { top: 22%; left: 18%; }
+    .sakura-petals span:nth-child(3) { top: 34%; left: 28%; }
+    .sakura-petals span:nth-child(4) { top: 16%; left: 42%; }
+    .sakura-petals span:nth-child(5) { top: 48%; left: 54%; }
+    .sakura-petals span:nth-child(6) { top: 28%; left: 68%; }
+    .sakura-petals span:nth-child(7) { top: 58%; left: 78%; }
+    .sakura-petals span:nth-child(8) { top: 70%; left: 14%; }
+    .sakura-petals span:nth-child(9) { top: 64%; left: 36%; }
+    .sakura-petals span:nth-child(10) { top: 76%; left: 58%; }
+    .sakura-petals span:nth-child(11) { top: 40%; left: 86%; }
+    .sakura-petals span:nth-child(12) { top: 82%; left: 72%; }
+    .sakura-petals span:nth-child(13) { top: 8%; left: 90%; }
+    .sakura-petals span:nth-child(14) { top: 52%; left: 6%; }
 }
 
 .header-wrapper {
@@ -35,10 +158,6 @@ body {
     -webkit-backdrop-filter: blur(12px);
     background: rgba(22, 27, 35, 0.8);
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-
-    @media (min-width: 768px) {
-        border-radius: 0 0 var(--mantine-radius-lg) var(--mantine-radius-lg);
-    }
 }
 
 .logo-text-highlight {
