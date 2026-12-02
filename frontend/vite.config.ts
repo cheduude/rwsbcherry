@@ -30,9 +30,6 @@ export default defineConfig({
             }
         })
     ],
-    optimizeDeps: {
-        include: ['html-parse-stringify']
-    },
     build: {
         target: 'esnext',
         outDir: 'dist',
