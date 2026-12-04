@@ -10,9 +10,12 @@ import {
     GetMetadataCommand,
     GetSubpageConfigByShortUuidCommand,
     GetSubscriptionInfoByShortUuidCommand,
+    GetSubscriptionSettingsCommand,
     GetSubpageConfigCommand,
     GetSubpageConfigsCommand,
+    GetUserByShortUuidCommand,
     GetUserByUsernameCommand,
+    GetUserHwidDevicesCommand,
     REMNAWAVE_REAL_IP_HEADER,
     TRequestTemplateTypeKeys,
 } from '@remnawave/backend-contract';
@@ -248,6 +251,79 @@ export class AxiosService implements OnModuleInit {
                 this.logger.error('Error in GetSubscriptionInfo Request:', error.message);
             } else {
                 this.logger.error('Error in GetSubscriptionInfo Request:', error);
+            }
+
+            return { isOk: false };
+        }
+    }
+
+    public async getUserByShortUuid(
+        shortUuid: string,
+    ): Promise<ICommandResponse<GetUserByShortUuidCommand.Response>> {
+        try {
+            const response = await this.axiosInstance.request<GetUserByShortUuidCommand.Response>({
+                method: GetUserByShortUuidCommand.endpointDetails.REQUEST_METHOD,
+                url: GetUserByShortUuidCommand.url(encodeURIComponent(shortUuid)),
+            });
+
+            return {
+                isOk: true,
+                response: response.data,
+            };
+        } catch (error) {
+            if (error instanceof AxiosError) {
+                this.logger.error('Error in GetUserByShortUuid Request:', error.message);
+            } else {
+                this.logger.error('Error in GetUserByShortUuid Request:', error);
+            }
+
+            return { isOk: false };
+        }
+    }
+
+    public async getUserHwidDevices(
+        userId: number,
+    ): Promise<ICommandResponse<GetUserHwidDevicesCommand.Response>> {
+        try {
+            const response = await this.axiosInstance.request<GetUserHwidDevicesCommand.Response>({
+                method: GetUserHwidDevicesCommand.endpointDetails.REQUEST_METHOD,
+                url: GetUserHwidDevicesCommand.url(String(userId)),
+            });
+
+            return {
+                isOk: true,
+                response: response.data,
+            };
+        } catch (error) {
+            if (error instanceof AxiosError) {
+                this.logger.error('Error in GetUserHwidDevices Request:', error.message);
+            } else {
+                this.logger.error('Error in GetUserHwidDevices Request:', error);
+            }
+
+            return { isOk: false };
+        }
+    }
+
+    public async getSubscriptionSettings(): Promise<
+        ICommandResponse<GetSubscriptionSettingsCommand.Response>
+    > {
+        try {
+            const response =
+                await this.axiosInstance.request<GetSubscriptionSettingsCommand.Response>({
+                    method: GetSubscriptionSettingsCommand.endpointDetails.REQUEST_METHOD,
+                    url: GetSubscriptionSettingsCommand.url,
+                });
+
+            return {
+                isOk: true,
+                response: response.data,
+            };
+        } catch (error) {
+            if (error instanceof AxiosError) {
+                this.logger.error('Error in GetSubscriptionSettings Request:', error.message);
+            } else {
+                this.logger.error('Error in GetSubscriptionSettings Request:', error);
             }
 
             return { isOk: false };

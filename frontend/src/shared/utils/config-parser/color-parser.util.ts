@@ -6,7 +6,7 @@ const COLORS: Record<string, [number, number, number]> = {
     yellow: [250, 176, 5],
     orange: [253, 126, 20],
     red: [250, 82, 82],
-    pink: [230, 73, 128],
+    pink: [255, 194, 214],
     grape: [190, 75, 219],
     violet: [151, 117, 250],
     indigo: [92, 124, 250],

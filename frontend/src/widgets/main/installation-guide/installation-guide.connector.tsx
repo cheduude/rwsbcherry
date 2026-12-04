@@ -14,6 +14,7 @@ import { useSubscription } from '@entities/subscription-info-store'
 import { getIconFromLibrary } from '@shared/utils/config-parser'
 import { TemplateEngine } from '@shared/utils/template-engine'
 import { useAppConfig } from '@entities/app-config-store'
+import { getUiLabel } from '@shared/constants/ui-labels'
 import { vibrate } from '@shared/utils/vibrate'
 import { useTranslation } from '@shared/hooks'
 
@@ -45,10 +46,11 @@ interface IProps {
 export const InstallationGuideConnector = (props: IProps) => {
     const { hasPlatformApps, platform } = props
 
-    const { t, baseTranslations } = useTranslation()
+    const { t, currentLang, baseTranslations } = useTranslation()
     const isCompact = useMediaQuery('(max-width: 960px)', false, {
         getInitialValueInEffect: false
     })
+    const recommendedLabel = getUiLabel('recommended', currentLang)
 
     const { platforms, svgLibrary } = useAppConfig()
     const { copy: copyToClipboard } = useClipboard({ timeout: 2_000 })
@@ -311,8 +313,8 @@ export const InstallationGuideConnector = (props: IProps) => {
                                     key={`${app.name}-${index}`}
                                 >
                                     {app.featured ? (
-                                        <span aria-hidden className={classes.featured}>
-                                            ★
+                                        <span className={classes.featured}>
+                                            ★ {recommendedLabel}
                                         </span>
                                     ) : null}
                                     <div className={classes.appIdentity}>

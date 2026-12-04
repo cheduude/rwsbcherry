@@ -47,6 +47,11 @@
     border: 1px solid rgba(151, 117, 250, 0.3);
 }
 
+.iconPink {
+    background: linear-gradient(135deg, rgba(255, 194, 214, 0.28) 0%, rgba(255, 194, 214, 0.1) 100%);
+    border: 1px solid rgba(255, 194, 214, 0.42);
+}
+
 .label {
     overflow: hidden;
     text-overflow: ellipsis;

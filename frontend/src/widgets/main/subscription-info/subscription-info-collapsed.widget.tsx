@@ -4,7 +4,7 @@ import {
     IconCalendar,
     IconCheck,
     IconChevronDown,
-    IconUserScan,
+    IconDevices,
     IconX
 } from '@tabler/icons-react'
 import {
@@ -24,8 +24,10 @@ import {
     getColorGradientSolid,
     getExpirationTextUtil
 } from '@shared/utils/config-parser'
+import { getDeviceUsageLabel } from '@shared/utils/subscription-devices'
 import { InfoBlockShared } from '@shared/ui/info-block/info-block.shared'
 import { useSubscription } from '@entities/subscription-info-store'
+import { getUiLabel } from '@shared/constants/ui-labels'
 import { vibrate } from '@shared/utils/vibrate'
 import { useTranslation } from '@shared/hooks'
 
@@ -39,10 +41,12 @@ export const SubscriptionInfoCollapsedWidget = ({ isMobile }: IProps) => {
     const [isExpanded, setIsExpanded] = useState(false)
 
     const { user } = subscription
+    const devicesLabel = getDeviceUsageLabel(user)
+    const devicesTitle = getUiLabel('devices', currentLang)
 
     const getStatusConfig = () => {
         if (user.userStatus === 'ACTIVE' && user.daysLeft > 3) {
-            return { color: 'teal', icon: <IconCheck size={14} /> }
+            return { color: 'pink', icon: <IconCheck size={14} /> }
         }
         if (user.userStatus === 'ACTIVE' && user.daysLeft > 0) {
             return { color: 'orange', icon: <IconAlertCircle size={14} /> }
@@ -120,10 +124,10 @@ export const SubscriptionInfoCollapsedWidget = ({ isMobile }: IProps) => {
                 <Stack gap="xs" pb={{ base: 'xs', sm: 'sm' }} px={{ base: 'xs', sm: 'sm' }}>
                     <SimpleGrid cols={2} spacing="xs" verticalSpacing="xs">
                         <InfoBlockShared
-                            color="blue"
-                            icon={<IconUserScan size={16} />}
-                            title={t(baseTranslations.name)}
-                            value={user.username}
+                            color="pink"
+                            icon={<IconDevices size={16} />}
+                            title={devicesTitle}
+                            value={devicesLabel ?? '—'}
                         />
 
                         <InfoBlockShared

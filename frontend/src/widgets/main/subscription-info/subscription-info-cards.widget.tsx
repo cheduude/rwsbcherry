@@ -1,13 +1,24 @@
-import { IconArrowsUpDown, IconCalendar, IconCheck, IconUserScan, IconX } from '@tabler/icons-react'
+import { IconArrowsUpDown, IconCalendar, IconCheck, IconDevices, IconX } from '@tabler/icons-react'
 import { Box, Group, SimpleGrid, Stack, Text, ThemeIcon } from '@mantine/core'
 
 import { useSubscription } from '@entities/subscription-info-store'
+import { getDeviceUsageLabel } from '@shared/utils/subscription-devices'
 import { formatDate } from '@shared/utils/config-parser'
+import { getUiLabel } from '@shared/constants/ui-labels'
 import { useTranslation } from '@shared/hooks'
 
 import classes from './subscription-info-cards.module.css'
 
-type ColorVariant = 'blue' | 'cyan' | 'green' | 'orange' | 'red' | 'teal' | 'violet' | 'yellow'
+type ColorVariant =
+    | 'blue'
+    | 'cyan'
+    | 'green'
+    | 'orange'
+    | 'pink'
+    | 'red'
+    | 'teal'
+    | 'violet'
+    | 'yellow'
 
 const iconColorClasses: Record<ColorVariant, string> = {
     blue: classes.iconBlue,
@@ -17,7 +28,8 @@ const iconColorClasses: Record<ColorVariant, string> = {
     red: classes.iconRed,
     yellow: classes.iconYellow,
     orange: classes.iconOrange,
-    violet: classes.iconViolet
+    violet: classes.iconViolet,
+    pink: classes.iconPink
 }
 
 interface CardItemProps {
@@ -73,6 +85,8 @@ export const SubscriptionInfoCardsWidget = ({ isMobile: _ }: IProps) => {
 
     const isActive = user.userStatus === 'ACTIVE'
     const statusText = isActive ? t(baseTranslations.active) : t(baseTranslations.inactive)
+    const devicesLabel = getDeviceUsageLabel(user)
+    const devicesTitle = getUiLabel('devices', currentLang)
 
     const bandwidthValue =
         user.trafficLimit === '0'
@@ -82,10 +96,10 @@ export const SubscriptionInfoCardsWidget = ({ isMobile: _ }: IProps) => {
     return (
         <SimpleGrid cols={{ base: 1, xs: 1, sm: 2 }} spacing="xs" verticalSpacing="xs">
             <CardItem
-                color="blue"
-                icon={<IconUserScan size={18} />}
-                label={t(baseTranslations.name)}
-                value={user.username}
+                color="pink"
+                icon={<IconDevices size={18} />}
+                label={devicesTitle}
+                value={devicesLabel ?? '—'}
             />
 
             <CardItem

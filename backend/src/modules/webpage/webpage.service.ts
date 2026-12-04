@@ -178,6 +178,49 @@ export class WebpageService implements OnApplicationBootstrap {
         );
     }
 
+    private async attachDeviceUsage(
+        shortUuid: string,
+        user: Record<string, unknown>,
+    ): Promise<void> {
+        try {
+            const [panelUserResult, settingsResult] = await Promise.all([
+                this.axiosService.getUserByShortUuid(shortUuid),
+                this.axiosService.getSubscriptionSettings(),
+            ]);
+
+            if (!panelUserResult.isOk || !panelUserResult.response?.response) {
+                return;
+            }
+
+            const panelUser = panelUserResult.response.response;
+            const hwidSettings = settingsResult.response?.response?.hwidSettings ?? null;
+
+            let devicesLimit: number | null = panelUser.hwidDeviceLimit;
+
+            if (devicesLimit === null && hwidSettings?.enabled) {
+                devicesLimit = hwidSettings.fallbackDeviceLimit;
+            }
+
+            if (hwidSettings && hwidSettings.enabled === false) {
+                devicesLimit = null;
+            }
+
+            const devicesResult = await this.axiosService.getUserHwidDevices(panelUser.id);
+            const devicesUsed = devicesResult.isOk
+                ? (devicesResult.response?.response?.total ?? 0)
+                : null;
+
+            if (devicesUsed === null && devicesLimit === null) {
+                return;
+            }
+
+            user.devicesUsed = devicesUsed ?? 0;
+            user.devicesLimit = devicesLimit;
+        } catch (error) {
+            this.logger.warn(`Failed to attach device usage for ${shortUuid}: ${error}`);
+        }
+    }
+
     public async serveWebpage(
         clientIp: string,
         req: Request,
@@ -221,6 +264,11 @@ export class WebpageService implements OnApplicationBootstrap {
                 subscriptionData.response.links = [];
                 subscriptionData.response.ssConfLinks = {};
             }
+
+            await this.attachDeviceUsage(
+                shortUuid,
+                subscriptionData.response.user as unknown as Record<string, unknown>,
+            );
 
             res.cookie('session', this.generateJwtForCookie(subpageConfig.subpageConfigUuid), {
                 httpOnly: true,
