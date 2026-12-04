@@ -178,46 +178,120 @@ export class WebpageService implements OnApplicationBootstrap {
         );
     }
 
+    /**
+     * Enrich public subscription-info user with panel metrics from Remnawave contracts:
+     * - GET /api/subscriptions/by-short-uuid/:shortUuid/raw → user.id, hwidDeviceLimit, traffic
+     * - GET /api/hwid/devices/:userId → total devices
+     * - GET subscription-settings → fallbackDeviceLimit
+     */
     private async attachDeviceUsage(
+        clientIp: string,
         shortUuid: string,
         user: Record<string, unknown>,
     ): Promise<void> {
         try {
-            const [panelUserResult, settingsResult] = await Promise.all([
-                this.axiosService.getUserByShortUuid(shortUuid),
-                this.axiosService.getSubscriptionSettings(),
-            ]);
+            const settingsPromise = this.axiosService.getSubscriptionSettings();
 
-            if (!panelUserResult.isOk || !panelUserResult.response?.response) {
+            type PanelUser = {
+                id: number;
+                hwidDeviceLimit?: number | null;
+                trafficLimitBytes?: number;
+                userTraffic?: { usedTrafficBytes?: number; lifetimeUsedTrafficBytes?: number };
+            };
+
+            let panelUser: PanelUser | null = null;
+            let convertedTraffic: {
+                trafficUsed?: string;
+                trafficLimit?: string;
+                lifetimeTrafficUsed?: string;
+            } | null = null;
+
+            const rawResult = await this.axiosService.getRawSubscriptionByShortUuid(shortUuid);
+            if (rawResult.isOk && rawResult.response?.response?.user) {
+                panelUser = rawResult.response.response.user;
+                convertedTraffic = rawResult.response.response.convertedUserInfo ?? null;
+            } else {
+                this.logger.warn(
+                    `GetRawSubscriptionByShortUuid failed for ${shortUuid}; falling back to users API. Need scope subscriptions:raw (or users:by-short-uuid / users:by-username).`,
+                );
+
+                let panelUserResult = await this.axiosService.getUserByShortUuid(shortUuid);
+                if (!panelUserResult.isOk || !panelUserResult.response?.response) {
+                    const username = typeof user.username === 'string' ? user.username : null;
+                    if (username) {
+                        panelUserResult = await this.axiosService.getUserByUsername(
+                            clientIp,
+                            username,
+                        );
+                    }
+                }
+
+                if (panelUserResult.isOk && panelUserResult.response?.response) {
+                    panelUser = panelUserResult.response.response;
+                }
+            }
+
+            if (!panelUser?.id) {
+                this.logger.warn(
+                    `Cannot resolve panel user id for ${shortUuid}. Device/traffic enrichment skipped.`,
+                );
                 return;
             }
 
-            const panelUser = panelUserResult.response.response;
+            const settingsResult = await settingsPromise;
             const hwidSettings = settingsResult.response?.response?.hwidSettings ?? null;
 
-            let devicesLimit: number | null = panelUser.hwidDeviceLimit;
+            let devicesLimit: number | null = panelUser.hwidDeviceLimit ?? null;
 
             if (devicesLimit === null && hwidSettings?.enabled) {
-                devicesLimit = hwidSettings.fallbackDeviceLimit;
+                devicesLimit = hwidSettings.fallbackDeviceLimit ?? null;
             }
 
             if (hwidSettings && hwidSettings.enabled === false) {
                 devicesLimit = null;
             }
 
+            // Remnawave: GET /api/hwid/devices/{userId} → { response: { total, devices } }
             const devicesResult = await this.axiosService.getUserHwidDevices(panelUser.id);
+            if (!devicesResult.isOk) {
+                this.logger.warn(
+                    `GetUserHwidDevices failed for userId=${panelUser.id}. Need API token scope hwid-user-devices:list-by-user.`,
+                );
+            }
+
             const devicesUsed = devicesResult.isOk
                 ? (devicesResult.response?.response?.total ?? 0)
                 : null;
 
-            if (devicesUsed === null && devicesLimit === null) {
-                return;
+            if (devicesUsed !== null || devicesLimit !== null) {
+                user.devicesUsed = devicesUsed ?? 0;
+                user.devicesLimit = devicesLimit;
             }
 
-            user.devicesUsed = devicesUsed ?? 0;
-            user.devicesLimit = devicesLimit;
+            // Prefer Remnawave converted/raw traffic when available
+            if (convertedTraffic?.trafficUsed) {
+                user.trafficUsed = convertedTraffic.trafficUsed;
+            }
+            if (convertedTraffic?.trafficLimit) {
+                user.trafficLimit = convertedTraffic.trafficLimit;
+            }
+            if (convertedTraffic?.lifetimeTrafficUsed) {
+                user.lifetimeTrafficUsed = convertedTraffic.lifetimeTrafficUsed;
+            }
+
+            if (typeof panelUser.trafficLimitBytes === 'number') {
+                user.trafficLimitBytes = String(panelUser.trafficLimitBytes);
+            }
+            if (typeof panelUser.userTraffic?.usedTrafficBytes === 'number') {
+                user.trafficUsedBytes = String(panelUser.userTraffic.usedTrafficBytes);
+            }
+            if (typeof panelUser.userTraffic?.lifetimeUsedTrafficBytes === 'number') {
+                user.lifetimeTrafficUsedBytes = String(
+                    panelUser.userTraffic.lifetimeUsedTrafficBytes,
+                );
+            }
         } catch (error) {
-            this.logger.warn(`Failed to attach device usage for ${shortUuid}: ${error}`);
+            this.logger.warn(`Failed to attach Remnawave metrics for ${shortUuid}: ${error}`);
         }
     }
 
@@ -266,6 +340,7 @@ export class WebpageService implements OnApplicationBootstrap {
             }
 
             await this.attachDeviceUsage(
+                clientIp,
                 shortUuid,
                 subscriptionData.response.user as unknown as Record<string, unknown>,
             );

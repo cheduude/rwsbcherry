@@ -8,6 +8,7 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 
 import {
     GetMetadataCommand,
+    GetRawSubscriptionByShortUuidCommand,
     GetSubpageConfigByShortUuidCommand,
     GetSubscriptionInfoByShortUuidCommand,
     GetSubscriptionSettingsCommand,
@@ -157,7 +158,9 @@ export class AxiosService implements OnModuleInit {
             };
         } catch (error) {
             if (error instanceof AxiosError) {
-                this.logger.error('Error in Axios GetUserByUsername Request:', error.message);
+                this.logger.error(
+                    `Error in Axios GetUserByUsername Request: ${error.message} (status=${error.response?.status})`,
+                );
 
                 return {
                     isOk: false,
@@ -272,9 +275,38 @@ export class AxiosService implements OnModuleInit {
             };
         } catch (error) {
             if (error instanceof AxiosError) {
-                this.logger.error('Error in GetUserByShortUuid Request:', error.message);
+                this.logger.error(
+                    `Error in GetUserByShortUuid Request: ${error.message} (status=${error.response?.status})`,
+                );
             } else {
                 this.logger.error('Error in GetUserByShortUuid Request:', error);
+            }
+
+            return { isOk: false };
+        }
+    }
+
+    public async getRawSubscriptionByShortUuid(
+        shortUuid: string,
+    ): Promise<ICommandResponse<GetRawSubscriptionByShortUuidCommand.Response>> {
+        try {
+            const response =
+                await this.axiosInstance.request<GetRawSubscriptionByShortUuidCommand.Response>({
+                    method: GetRawSubscriptionByShortUuidCommand.endpointDetails.REQUEST_METHOD,
+                    url: GetRawSubscriptionByShortUuidCommand.url(encodeURIComponent(shortUuid)),
+                });
+
+            return {
+                isOk: true,
+                response: response.data,
+            };
+        } catch (error) {
+            if (error instanceof AxiosError) {
+                this.logger.error(
+                    `Error in GetRawSubscriptionByShortUuid Request: ${error.message} (status=${error.response?.status})`,
+                );
+            } else {
+                this.logger.error('Error in GetRawSubscriptionByShortUuid Request:', error);
             }
 
             return { isOk: false };
@@ -296,7 +328,9 @@ export class AxiosService implements OnModuleInit {
             };
         } catch (error) {
             if (error instanceof AxiosError) {
-                this.logger.error('Error in GetUserHwidDevices Request:', error.message);
+                this.logger.error(
+                    `Error in GetUserHwidDevices Request: ${error.message} (status=${error.response?.status})`,
+                );
             } else {
                 this.logger.error('Error in GetUserHwidDevices Request:', error);
             }
@@ -321,7 +355,9 @@ export class AxiosService implements OnModuleInit {
             };
         } catch (error) {
             if (error instanceof AxiosError) {
-                this.logger.error('Error in GetSubscriptionSettings Request:', error.message);
+                this.logger.error(
+                    `Error in GetSubscriptionSettings Request: ${error.message} (status=${error.response?.status})`,
+                );
             } else {
                 this.logger.error('Error in GetSubscriptionSettings Request:', error);
             }
