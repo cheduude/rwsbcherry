@@ -159,6 +159,10 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
                         </div>
                     )}
                 </div>
+
+                {config.baseSettings.metaDescription ? (
+                    <footer className={classes.metaFooter}>{config.baseSettings.metaDescription}</footer>
+                ) : null}
             </div>
         </Page>
     )

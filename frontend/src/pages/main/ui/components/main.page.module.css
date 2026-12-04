@@ -155,6 +155,19 @@
     z-index: 1;
 }
 
+.metaFooter {
+    width: min(1480px, calc(100% - 32px));
+    margin: 0 auto 12px;
+    padding: 4px 0 8px;
+    flex-shrink: 0;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: center;
+    letter-spacing: 0.01em;
+}
+
 :global(body.guide-lock) .keys {
     display: none !important;
     visibility: hidden !important;
@@ -215,6 +228,12 @@
     .shell {
         width: min(1480px, calc(100% - 20px));
         padding: 16px 0 calc(20px + env(safe-area-inset-bottom));
+    }
+
+    .metaFooter {
+        width: min(1480px, calc(100% - 20px));
+        margin-bottom: calc(8px + env(safe-area-inset-bottom));
+        font-size: 11px;
     }
 
     .introTitle {
