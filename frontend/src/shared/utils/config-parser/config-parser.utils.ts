@@ -17,7 +17,14 @@ export function getLocalizedText(
     lang: TSubscriptionPageLanguageCode
 ): string {
     if (!textObj) return ''
-    return textObj[lang]
+    const direct = textObj[lang]
+    if (direct) return direct
+
+    // Panel configs often ship a single locale (e.g. ru only).
+    for (const value of Object.values(textObj)) {
+        if (typeof value === 'string' && value.trim()) return value
+    }
+    return ''
 }
 
 export function getExpirationTextUtil(

@@ -19,17 +19,9 @@
         padding-bottom: 12px;
     }
 
-    .intro {
-        margin-bottom: 10px;
-    }
-
     .introTitle {
-        font-size: clamp(26px, 2.6vw, 34px);
-    }
-
-    .introSubtitle {
-        margin-top: 4px;
-        font-size: 14px;
+        margin-bottom: 10px;
+        font-size: clamp(24px, 2.4vw, 32px);
     }
 }
 
@@ -56,51 +48,30 @@
 .brand {
     display: flex;
     align-items: center;
-    flex-shrink: 0;
+    gap: 10px;
+    min-width: 0;
+    flex-shrink: 1;
     padding: 0;
     user-select: none;
 }
 
-.statusLine {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+.brandTitle {
     min-width: 0;
-    max-width: 100%;
-    padding: 0;
-    border: none;
-    background: transparent;
-    color: rgba(255, 255, 255, 0.9);
-    font-size: 13px;
-    font-weight: 650;
-    line-height: 1.3;
-}
-
-.statusText {
-    min-width: 0;
+    overflow: hidden;
+    color: rgba(255, 255, 255, 0.95);
+    font-family: Unbounded, Vazirmatn, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.statusTextCompact {
-    display: none;
-    min-width: 0;
-    white-space: nowrap;
-}
-
-.statusDot {
-    width: 8px;
-    height: 8px;
+.subscriptionInfo {
+    margin-bottom: 14px;
     flex-shrink: 0;
-    border-radius: 50%;
-    background: #f87171;
-}
-
-.statusDot[data-status='ACTIVE'] {
-    background: #4ade80;
-}
-
-.statusDot[data-status='LIMITED'] {
-    background: #fbbf24;
+    animation: fade-up 500ms ease both;
 }
 
 .topActions {
@@ -121,25 +92,14 @@
     flex: 1;
 }
 
-.intro {
-    margin-bottom: 14px;
-    flex-shrink: 0;
-    animation: fade-up 480ms ease both;
-}
-
 .introTitle {
-    margin: 0;
+    margin: 0 0 14px;
+    flex-shrink: 0;
     font-family: Unbounded, Vazirmatn, sans-serif;
-    font-size: clamp(28px, 3.2vw, 40px);
+    font-size: clamp(26px, 2.8vw, 36px);
     font-weight: 700;
     letter-spacing: -0.03em;
-}
-
-.introSubtitle {
-    max-width: 640px;
-    margin: 6px 0 0;
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 15px;
+    animation: fade-up 480ms ease both;
 }
 
 .guide {
@@ -202,7 +162,7 @@
 
     /* Avoid leftover/animated transforms that trap position:fixed guide overlays. */
     .guide,
-    .intro {
+    .introTitle {
         animation: none;
     }
 
@@ -216,18 +176,18 @@
         gap: 8px;
     }
 
-    .statusText {
-        display: none;
-    }
-
-    .statusTextCompact {
-        display: inline;
-        font-size: 12px;
+    .brandTitle {
+        font-size: 14px;
     }
 
     .shell {
         width: min(1480px, calc(100% - 20px));
         padding: 16px 0 calc(20px + env(safe-area-inset-bottom));
+    }
+
+    .subscriptionInfo {
+        margin-bottom: 12px;
+        animation: none;
     }
 
     .metaFooter {
@@ -237,7 +197,7 @@
     }
 
     .introTitle {
-        font-size: 28px;
+        font-size: 24px;
     }
 
     .keys {
@@ -248,8 +208,9 @@
 
 @media (prefers-reduced-motion: reduce) {
     .pageFrame,
-    .intro,
-    .guide {
+    .introTitle,
+    .guide,
+    .subscriptionInfo {
         animation: none;
     }
 }

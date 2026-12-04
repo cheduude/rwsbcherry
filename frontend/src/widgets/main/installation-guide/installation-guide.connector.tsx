@@ -10,7 +10,6 @@ import { useClipboard, useMediaQuery } from '@mantine/hooks'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { constructSubscriptionUrl } from '@shared/utils/construct-subscription-url'
-import { getPageCopy } from '@shared/constants/page-copy'
 import { useSubscription } from '@entities/subscription-info-store'
 import { getIconFromLibrary } from '@shared/utils/config-parser'
 import { TemplateEngine } from '@shared/utils/template-engine'
@@ -38,86 +37,6 @@ function pickDefaultAppIndex(apps: TSubscriptionPageAppConfig[]): number {
     return featuredIndex >= 0 ? featuredIndex : 0
 }
 
-function isArmTarget(value: string): boolean {
-    return /(?:^|[^a-z])(?:arm64|aarch64|windows[_\s-]?on[_\s-]?arm|\barm\b)(?:[^a-z]|$)/i.test(
-        value
-    )
-}
-
-function localizeSetupLabel(lang: string): string {
-    if (lang === 'ru') return 'Установщик'
-    if (lang === 'fa') return 'نصب'
-    if (lang === 'fr') return 'Installateur'
-    if (lang === 'zh') return '安装程序'
-    return 'Setup'
-}
-
-function detectPackageMeta(value: string, lang: string): string | undefined {
-    const lower = value.toLowerCase()
-    if (lower.includes('.deb') || /\(\.deb\)/.test(lower)) return '.deb'
-    if (lower.includes('.rpm') || /\(\.rpm\)/.test(lower)) return '.rpm'
-    if (lower.includes('appimage')) return 'AppImage'
-    if (lower.includes('.apk') || /\bapk\b/.test(lower)) return 'APK'
-    if (lower.includes('setup') || lower.includes('установщик') || lower.includes('.exe')) {
-        return localizeSetupLabel(lang)
-    }
-    return undefined
-}
-
-function getInstallIconKey(platform: TSubscriptionPagePlatformKey): string {
-    switch (platform) {
-        case 'ios':
-        case 'macos':
-        case 'appleTV':
-            return 'AppleIcon'
-        case 'android':
-        case 'androidTV':
-            return 'Android'
-        case 'windows':
-            return 'Windows'
-        case 'linux':
-            return 'Ubuntu'
-        default:
-            return 'DownloadIcon'
-    }
-}
-
-function formatInstallButtonLabel(
-    rawLabel: string,
-    link: string,
-    platformLabel: string,
-    lang: string
-): string {
-    const source = `${rawLabel} ${link}`
-    const isArm = isArmTarget(source)
-    const packageMeta = detectPackageMeta(source, lang)
-    const looksLikeArchPackage =
-        /^(amd64|x64|x86_64|arm64|aarch64|arm)\b/i.test(rawLabel.trim()) ||
-        /\((?:\.deb|\.rpm|appimage)\)/i.test(rawLabel)
-    const looksLikeOsSetup =
-        /^(windows|linux|macos)\b/i.test(rawLabel.trim()) ||
-        /\bsetup\b|\bустановщик\b|\binstallateur\b/i.test(rawLabel)
-
-    if (looksLikeArchPackage || looksLikeOsSetup) {
-        const title = isArm ? `${platformLabel} ARM` : platformLabel
-        return packageMeta ? `${title} (${packageMeta})` : title
-    }
-
-    if (isArm && !/\barm\b/i.test(rawLabel)) {
-        return `${rawLabel} ARM`
-    }
-
-    if (isArm) {
-        return rawLabel
-            .replace(/\bon\s+ARM\b/gi, 'ARM')
-            .replace(/\sна\s+ARM\b/gi, ' ARM')
-            .replace(/\s{2,}/g, ' ')
-            .trim()
-    }
-
-    return rawLabel
-}
-
 interface IProps {
     hasPlatformApps: Record<TSubscriptionPagePlatformKey, boolean>
     platform: TSubscriptionPagePlatformKey | undefined
@@ -126,13 +45,12 @@ interface IProps {
 export const InstallationGuideConnector = (props: IProps) => {
     const { hasPlatformApps, platform } = props
 
-    const { t, currentLang, baseTranslations } = useTranslation()
-    const copy = getPageCopy(currentLang)
+    const { t, baseTranslations } = useTranslation()
     const isCompact = useMediaQuery('(max-width: 960px)', false, {
         getInitialValueInEffect: false
     })
 
-    const { platforms, svgLibrary, brandingSettings } = useAppConfig()
+    const { platforms, svgLibrary } = useAppConfig()
     const { copy: copyToClipboard } = useClipboard({ timeout: 2_000 })
     const subscription = useSubscription()
 
@@ -272,17 +190,9 @@ export const InstallationGuideConnector = (props: IProps) => {
         }
     }
 
-    const platformLabel =
-        availablePlatforms.find((item) => item.value === selectedPlatform)?.label ?? selectedPlatform
-
-    const installIconHtml = getIconFromLibrary(
-        getInstallIconKey(selectedPlatform),
-        svgLibrary
-    )
-
     const renderBlockButtons = (
         buttons: TSubscriptionPageButtonConfig[],
-        variant: ButtonVariant
+        _variant: ButtonVariant
     ) => {
         if (buttons.length === 0) return null
 
@@ -290,19 +200,8 @@ export const InstallationGuideConnector = (props: IProps) => {
             <Group className={classes.stepButtonRow} gap="xs" wrap="wrap">
                 {buttons.map((button, index) => {
                     const isInstallButton = button.type === 'external'
-                    const rawLabel = t(button.text)
-                    const label = isInstallButton
-                        ? formatInstallButtonLabel(
-                              rawLabel,
-                              button.link,
-                              platformLabel,
-                              currentLang
-                          )
-                        : rawLabel
-                    const iconHtml = isInstallButton
-                        ? installIconHtml ||
-                          getIconFromLibrary(button.svgIconKey, svgLibrary)
-                        : getIconFromLibrary(button.svgIconKey, svgLibrary)
+                    const label = t(button.text)
+                    const iconHtml = getIconFromLibrary(button.svgIconKey, svgLibrary)
 
                     return (
                         <Button
@@ -348,11 +247,13 @@ export const InstallationGuideConnector = (props: IProps) => {
         if (isCompact) setMobileGuideOpen(true)
     }
 
-    const supportUrl = brandingSettings.supportUrl
-
     if (!selectedApp) return null
 
     const showPanel = !isCompact || mobileGuideOpen
+
+    const selectedPlatformLabel =
+        availablePlatforms.find((item) => item.value === selectedPlatform)?.label ??
+        selectedPlatform
 
     return (
         <div className={classes.workspace} data-compact={isCompact ? 'true' : undefined}>
@@ -361,10 +262,10 @@ export const InstallationGuideConnector = (props: IProps) => {
                     <section className={classes.osSection}>
                         <div className={classes.sectionLabel}>
                             <IconDevices size={18} />
-                            <span>{copy.chooseOs}</span>
+                            <span>{selectedPlatformLabel}</span>
                         </div>
                         <div
-                            aria-label={copy.chooseOs}
+                            aria-label={selectedPlatformLabel}
                             className={classes.osRow}
                             role="tablist"
                         >
@@ -393,13 +294,12 @@ export const InstallationGuideConnector = (props: IProps) => {
                 <section className={classes.appsSection}>
                     <div className={classes.sectionLabel}>
                         <IconApps size={18} />
-                        <span>
-                            {copy.appsFor} {platformLabel}
-                        </span>
+                        <span>{t(baseTranslations.installationGuideHeader)}</span>
                     </div>
                     <div className={classes.appsGrid}>
                         {orderedApps.map(({ app, index }) => {
-                            const isActive = index === safeAppIndex && (!isCompact || mobileGuideOpen)
+                            const isActive =
+                                index === safeAppIndex && (!isCompact || mobileGuideOpen)
                             const icon = app.svgIconKey
                                 ? getIconFromLibrary(app.svgIconKey, svgLibrary)
                                 : undefined
@@ -410,11 +310,11 @@ export const InstallationGuideConnector = (props: IProps) => {
                                     data-active={isActive ? 'true' : undefined}
                                     key={`${app.name}-${index}`}
                                 >
-                                    {app.featured && (
-                                        <span className={classes.featured}>
-                                            ★ {copy.recommended}
+                                    {app.featured ? (
+                                        <span aria-hidden className={classes.featured}>
+                                            ★
                                         </span>
-                                    )}
+                                    ) : null}
                                     <div className={classes.appIdentity}>
                                         <span className={classes.appIcon}>
                                             {icon ? (
@@ -426,12 +326,13 @@ export const InstallationGuideConnector = (props: IProps) => {
                                         <span className={classes.appName}>{app.name}</span>
                                     </div>
                                     <button
+                                        aria-label={app.name}
                                         aria-pressed={isActive}
                                         className={classes.cta}
                                         onClick={() => selectApp(index)}
                                         type="button"
                                     >
-                                        {copy.installAndLaunch} →
+                                        →
                                     </button>
                                 </article>
                             )
@@ -444,7 +345,7 @@ export const InstallationGuideConnector = (props: IProps) => {
                 <>
                     {isCompact && (
                         <button
-                            aria-label={copy.closeGuide}
+                            aria-label={selectedApp.name}
                             className={classes.panelBackdrop}
                             onClick={() => setMobileGuideOpen(false)}
                             type="button"
@@ -452,11 +353,9 @@ export const InstallationGuideConnector = (props: IProps) => {
                     )}
                     <InstructionPanel
                         app={selectedApp}
-                        copy={copy}
                         getIcon={(iconKey) => getIconFromLibrary(iconKey, svgLibrary)}
                         onClose={isCompact ? () => setMobileGuideOpen(false) : undefined}
                         renderBlockButtons={renderBlockButtons}
-                        supportUrl={supportUrl}
                     />
                 </>
             )}

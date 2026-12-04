@@ -1,53 +1,47 @@
 import {
     TSubscriptionPageAppConfig,
-    TSubscriptionPageButtonConfig,
-    TSubscriptionPageLanguageCode
+    TSubscriptionPageButtonConfig
 } from '@remnawave/subscription-page-types'
 import { ButtonVariant } from '@mantine/core'
-import { IconInfoCircle, IconSend, IconX } from '@tabler/icons-react'
+import { IconX } from '@tabler/icons-react'
 
 import { getLocalizedText } from '@shared/utils/config-parser'
-import { PageCopy } from '@shared/constants/page-copy'
 import { useTranslation } from '@shared/hooks'
 
 import classes from './installation-guide.module.css'
 
 function StepDescription({
     description,
-    lang,
     textClassName
 }: {
     description: TSubscriptionPageAppConfig['blocks'][number]['description']
-    lang: TSubscriptionPageLanguageCode
     textClassName: string
 }) {
-    const html = getLocalizedText(description, lang).trim()
+    const { currentLang } = useTranslation()
+    const html = getLocalizedText(description, currentLang).trim()
     if (!html) return null
     return <p className={textClassName} dangerouslySetInnerHTML={{ __html: html }} />
 }
 
 interface IProps {
     app: TSubscriptionPageAppConfig
-    copy: PageCopy
     getIcon: (iconKey: string) => string | undefined
     onClose?: () => void
     renderBlockButtons: (
         buttons: TSubscriptionPageButtonConfig[],
         variant: ButtonVariant
     ) => React.ReactNode
-    supportUrl: string
 }
 
 export const InstructionPanel = ({
     app,
-    copy,
     getIcon,
     onClose,
-    renderBlockButtons,
-    supportUrl
+    renderBlockButtons
 }: IProps) => {
-    const { currentLang } = useTranslation()
+    const { t, currentLang, baseTranslations } = useTranslation()
     const icon = app.svgIconKey ? getIcon(app.svgIconKey) : undefined
+    const guideTitle = t(baseTranslations.installationGuideHeader)
 
     return (
         <aside
@@ -65,11 +59,11 @@ export const InstructionPanel = ({
                 </div>
                 <div className={classes.panelHeading}>
                     <h2 className={classes.panelTitle}>{app.name}</h2>
-                    <p className={classes.panelSubtitle}>{copy.guideTitle}</p>
+                    {guideTitle ? <p className={classes.panelSubtitle}>{guideTitle}</p> : null}
                 </div>
                 {onClose && (
                     <button
-                        aria-label={copy.closeGuide}
+                        aria-label={app.name}
                         className={classes.panelClose}
                         onClick={onClose}
                         type="button"
@@ -95,7 +89,6 @@ export const InstructionPanel = ({
                             <div className={classes.stepBody}>
                                 <StepDescription
                                     description={block.description}
-                                    lang={currentLang}
                                     textClassName={classes.stepText}
                                 />
                                 {block.buttons.length > 0 && (
@@ -107,28 +100,6 @@ export const InstructionPanel = ({
                         </li>
                     ))}
                 </ol>
-
-                <div className={classes.panelNote}>
-                    <IconInfoCircle className={classes.panelNoteIcon} size={18} />
-                    <p className={classes.panelNoteText}>
-                        {copy.guideHintBefore}
-                        {supportUrl !== '' ? (
-                            <>
-                                <a
-                                    className={classes.panelSupport}
-                                    href={supportUrl}
-                                    rel="noopener noreferrer"
-                                    target="_blank"
-                                >
-                                    <IconSend aria-hidden size={12} stroke={2} />
-                                    {copy.guideHintLink}
-                                </a>{copy.guideHintAfter}
-                            </>
-                        ) : (
-                            `${copy.guideHintLink}${copy.guideHintAfter}`
-                        )}
-                    </p>
-                </div>
             </div>
         </aside>
     )
