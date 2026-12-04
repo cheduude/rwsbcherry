@@ -1,6 +1,9 @@
 services:
   remnawave-subscription-page:
-    image: remnawave/subscription-page:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: rwsbcherry:local
     container_name: remnawave-subscription-page
     hostname: remnawave-subscription-page
     restart: always
