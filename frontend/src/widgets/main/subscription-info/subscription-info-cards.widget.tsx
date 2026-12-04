@@ -87,11 +87,7 @@ export const SubscriptionInfoCardsWidget = ({ isMobile: _ }: IProps) => {
     const statusText = isActive ? t(baseTranslations.active) : t(baseTranslations.inactive)
     const devicesLabel = getDeviceUsageLabel(user)
     const devicesTitle = getUiLabel('devices', currentLang)
-
-    const bandwidthValue =
-        user.trafficLimit === '0'
-            ? `${user.trafficUsed} / ∞`
-            : `${user.trafficUsed} / ${user.trafficLimit}`
+    const showBandwidth = user.trafficLimit !== '0'
 
     return (
         <SimpleGrid cols={{ base: 1, xs: 1, sm: 2 }} spacing="xs" verticalSpacing="xs">
@@ -116,12 +112,14 @@ export const SubscriptionInfoCardsWidget = ({ isMobile: _ }: IProps) => {
                 value={formatDate(user.expiresAt, currentLang, baseTranslations)}
             />
 
-            <CardItem
-                color="cyan"
-                icon={<IconArrowsUpDown size={18} />}
-                label={t(baseTranslations.bandwidth)}
-                value={bandwidthValue}
-            />
+            {showBandwidth && (
+                <CardItem
+                    color="cyan"
+                    icon={<IconArrowsUpDown size={18} />}
+                    label={t(baseTranslations.bandwidth)}
+                    value={`${user.trafficUsed} / ${user.trafficLimit}`}
+                />
+            )}
         </SimpleGrid>
     )
 }

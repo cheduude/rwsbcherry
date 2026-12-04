@@ -20,5 +20,9 @@ export function getDeviceUsageLabel(user: SubscriptionUser): string | null {
         return String(used)
     }
 
+    if (limit === 0) {
+        return `${used} / ∞`
+    }
+
     return `${used} / ${limit}`
 }

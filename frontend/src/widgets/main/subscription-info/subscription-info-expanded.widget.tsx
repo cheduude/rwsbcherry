@@ -30,6 +30,7 @@ export const SubscriptionInfoExpandedWidget = ({ isMobile }: IProps) => {
     const { user } = subscription
     const devicesLabel = getDeviceUsageLabel(user)
     const devicesTitle = getUiLabel('devices', currentLang)
+    const showBandwidth = user.trafficLimit !== '0'
 
     const getStatusAndIcon = (): {
         color: string
@@ -147,12 +148,14 @@ export const SubscriptionInfoExpandedWidget = ({ isMobile }: IProps) => {
                         value={formatDate(user.expiresAt, currentLang, baseTranslations)}
                     />
 
-                    <InfoBlockShared
-                        color="yellow"
-                        icon={<IconArrowsUpDown size={16} />}
-                        title={t(baseTranslations.bandwidth)}
-                        value={`${user.trafficUsed} / ${user.trafficLimit === '0' ? '∞' : user.trafficLimit}`}
-                    />
+                    {showBandwidth && (
+                        <InfoBlockShared
+                            color="yellow"
+                            icon={<IconArrowsUpDown size={16} />}
+                            title={t(baseTranslations.bandwidth)}
+                            value={`${user.trafficUsed} / ${user.trafficLimit}`}
+                        />
+                    )}
                 </SimpleGrid>
             </Stack>
         </Card>
