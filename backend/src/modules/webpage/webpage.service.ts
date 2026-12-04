@@ -253,20 +253,20 @@ export class WebpageService implements OnApplicationBootstrap {
 
             // Remnawave: GET /api/hwid/devices/{userId} → { response: { total, devices } }
             const devicesResult = await this.axiosService.getUserHwidDevices(panelUser.id);
-            if (!devicesResult.isOk) {
+            const devicesPayload = devicesResult.response as
+                | { response?: { total?: number }; total?: number }
+                | undefined;
+            const devicesTotal = devicesPayload?.response?.total ?? devicesPayload?.total;
+
+            if (!devicesResult.isOk || typeof devicesTotal !== 'number') {
                 this.logger.warn(
-                    `GetUserHwidDevices failed for userId=${panelUser.id}. Need API token scope hwid-user-devices:list-by-user.`,
+                    `GetUserHwidDevices failed for userId=${panelUser.id} (isOk=${devicesResult.isOk}, total=${String(devicesTotal)}). Check REMNAWAVE_PANEL_URL points to the panel and token can call /api/hwid/devices/{userId}.`,
                 );
             }
 
-            const devicesUsed = devicesResult.isOk
-                ? (devicesResult.response?.response?.total ?? 0)
-                : null;
-
-            if (devicesUsed !== null || devicesLimit !== null) {
-                user.devicesUsed = devicesUsed ?? 0;
-                user.devicesLimit = devicesLimit;
-            }
+            // Always attach once we resolved panel user id — UI shows "—" only when field is missing.
+            user.devicesUsed = typeof devicesTotal === 'number' ? devicesTotal : 0;
+            user.devicesLimit = devicesLimit;
 
             // Prefer Remnawave converted/raw traffic when available
             if (convertedTraffic?.trafficUsed) {
@@ -290,6 +290,10 @@ export class WebpageService implements OnApplicationBootstrap {
                     panelUser.userTraffic.lifetimeUsedTrafficBytes,
                 );
             }
+
+            this.logger.log(
+                `Attached Remnawave metrics for ${shortUuid}: devices=${String(user.devicesUsed)}/${String(user.devicesLimit)} trafficLimitBytes=${String(user.trafficLimitBytes ?? 'n/a')}`,
+            );
         } catch (error) {
             this.logger.warn(`Failed to attach Remnawave metrics for ${shortUuid}: ${error}`);
         }
