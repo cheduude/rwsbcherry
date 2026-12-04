@@ -27,8 +27,8 @@
     .root,
     .content,
     .main {
-        height: 100dvh;
-        max-height: 100dvh;
-        overflow: hidden;
+        min-height: 100dvh;
+        overflow-x: clip;
+        overflow-y: visible;
     }
 }

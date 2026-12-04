@@ -15,6 +15,13 @@ const LABELS = {
         zh: '设备',
         fa: 'دستگاه‌ها',
         fr: 'Appareils'
+    },
+    installAndLaunch: {
+        en: 'Install and launch',
+        ru: 'Установить и Запустить',
+        zh: '安装并启动',
+        fa: 'نصب و اجرا',
+        fr: 'Installer et lancer'
     }
 } as const
 

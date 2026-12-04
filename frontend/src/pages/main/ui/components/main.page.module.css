@@ -9,19 +9,29 @@
 
 @media (min-width: 961px) {
     .pageFrame {
-        flex: 1;
-        height: 100%;
-        min-height: 0;
+        flex: 1 0 auto;
+        min-height: 100dvh;
     }
 
     .shell {
-        min-height: 0;
-        padding-bottom: 12px;
+        flex: 0 0 auto;
+        gap: 8px;
+        padding-bottom: 28px;
+    }
+
+    .guide {
+        flex: 0 0 auto;
+        min-height: auto;
     }
 
     .introTitle {
         margin-bottom: 10px;
         font-size: clamp(24px, 2.4vw, 32px);
+    }
+
+    .metaFooter {
+        margin-bottom: 20px;
+        padding-top: 32px;
     }
 }
 
@@ -85,11 +95,12 @@
 .shell {
     display: flex;
     flex-direction: column;
+    gap: 4px;
     width: min(1480px, calc(100% - 32px));
     min-width: 0;
     margin: 0 auto;
     padding: 18px 0 16px;
-    flex: 1;
+    flex: 1 0 auto;
 }
 
 .introTitle {
@@ -103,8 +114,7 @@
 }
 
 .guide {
-    flex: 1;
-    min-height: 0;
+    flex: 0 0 auto;
     min-width: 0;
     animation: fade-up 560ms ease both;
 }
@@ -117,8 +127,8 @@
 
 .metaFooter {
     width: min(1480px, calc(100% - 32px));
-    margin: 0 auto 12px;
-    padding: 4px 0 8px;
+    margin: auto auto 16px;
+    padding: 28px 0 8px;
     flex-shrink: 0;
     color: rgba(255, 255, 255, 0.45);
     font-size: 12px;

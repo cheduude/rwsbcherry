@@ -51,6 +51,7 @@ export const InstallationGuideConnector = (props: IProps) => {
         getInitialValueInEffect: false
     })
     const recommendedLabel = getUiLabel('recommended', currentLang)
+    const installAndLaunchLabel = getUiLabel('installAndLaunch', currentLang)
 
     const { platforms, svgLibrary } = useAppConfig()
     const { copy: copyToClipboard } = useClipboard({ timeout: 2_000 })
@@ -334,7 +335,7 @@ export const InstallationGuideConnector = (props: IProps) => {
                                         onClick={() => selectApp(index)}
                                         type="button"
                                     >
-                                        →
+                                        {installAndLaunchLabel} →
                                     </button>
                                 </article>
                             )
