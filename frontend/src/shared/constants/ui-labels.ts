@@ -22,5 +22,6 @@ export function getUiLabel(
     key: keyof typeof LABELS,
     lang: TSubscriptionPageLanguageCode
 ): string {
-    return LABELS[key][lang] ?? LABELS[key].en
+    const labels = LABELS[key] as Record<string, string>
+    return labels[lang] ?? labels.en
 }
