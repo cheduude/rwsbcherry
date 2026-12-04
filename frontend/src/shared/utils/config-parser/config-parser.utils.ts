@@ -5,8 +5,11 @@ import {
 } from '@remnawave/subscription-page-types'
 import dayjs from 'dayjs'
 
+import { localSvgLibrary } from './local-svg-library'
+
 export function getIconFromLibrary(iconKey: string, svgLibrary: Record<string, string>) {
-    return svgLibrary[iconKey]
+    // Prefer icons shipped with the page build; fall back to panel svgLibrary (e.g. Incy).
+    return localSvgLibrary[iconKey] ?? svgLibrary[iconKey]
 }
 
 export function getLocalizedText(
