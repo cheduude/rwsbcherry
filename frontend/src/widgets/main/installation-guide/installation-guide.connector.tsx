@@ -38,6 +38,24 @@ function pickDefaultAppIndex(apps: TSubscriptionPageAppConfig[]): number {
     return featuredIndex >= 0 ? featuredIndex : 0
 }
 
+function getInstallIconKey(platform: TSubscriptionPagePlatformKey): string {
+    switch (platform) {
+        case 'ios':
+        case 'macos':
+        case 'appleTV':
+            return 'AppleIcon'
+        case 'android':
+        case 'androidTV':
+            return 'Android'
+        case 'windows':
+            return 'Windows'
+        case 'linux':
+            return 'Ubuntu'
+        default:
+            return 'DownloadIcon'
+    }
+}
+
 interface IProps {
     hasPlatformApps: Record<TSubscriptionPagePlatformKey, boolean>
     platform: TSubscriptionPagePlatformKey | undefined
@@ -204,7 +222,10 @@ export const InstallationGuideConnector = (props: IProps) => {
                 {buttons.map((button, index) => {
                     const isInstallButton = button.type === 'external'
                     const label = t(button.text)
-                    const iconHtml = getIconFromLibrary(button.svgIconKey, svgLibrary)
+                    const iconHtml = isInstallButton
+                        ? getIconFromLibrary(getInstallIconKey(selectedPlatform), svgLibrary) ||
+                          getIconFromLibrary(button.svgIconKey, svgLibrary)
+                        : getIconFromLibrary(button.svgIconKey, svgLibrary)
 
                     return (
                         <Button
